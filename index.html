@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 K-무비 상반기 결산</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        warmWhite: '#FCFBF7',
+                        lavender: '#E2D9F3',
+                        mint: '#C4EFE1',
+                        textDark: '#2C2C2C',
+                        textGray: '#666666'
+                    },
+                    fontFamily: {
+                        sans: ['GmarketSans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @font-face {
+            font-family: 'GmarketSans';
+            font-weight: 300;
+            font-style: normal;
+            src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansLight.woff') format('woff');
+        }
+        @font-face {
+            font-family: 'GmarketSans';
+            font-weight: 500;
+            font-style: normal;
+            src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansMedium.woff') format('woff');
+        }
+        @font-face {
+            font-family: 'GmarketSans';
+            font-weight: 700;
+            font-style: normal;
+            src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansBold.woff') format('woff');
+        }
+
+        body {
+            background-color: #FCFBF7;
+            color: #2C2C2C;
+            overflow-x: hidden;
+            word-break: keep-all;
+        }
+
+        /* Fade-in Animation */
+        .fade-up {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        .fade-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Bounce Animation for Scroll Indicator */
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+        .animate-bounce-custom {
+            animation: bounce 2s infinite;
+        }
+
+        /* Timeline Specific Styles */
+        .timeline-line::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 24px; /* Mobile position */
+            width: 2px;
+            background-color: #E2D9F3; /* lavender */
+        }
+        @media (min-width: 768px) {
+            .timeline-line::before {
+                left: 50%;
+                transform: translateX(-50%);
+            }
+        }
+        
+        .timeline-dot {
+            position: absolute;
+            left: 24px;
+            transform: translateX(-50%);
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background-color: #FCFBF7;
+            border: 4px solid #C4EFE1; /* mint */
+            top: 24px;
+            z-index: 10;
+        }
+        @media (min-width: 768px) {
+            .timeline-dot {
+                left: 50%;
+            }
+        }
+
+        .ai-spinner {
+            border: 3px solid rgba(226, 217, 243, 0.3);
+            border-top-color: #C4EFE1;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="font-sans antialiased text-textDark">
+
+    <!-- Custom Modal for Alerts (Avoids browser alert()) -->
+    <div id="customModal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black bg-opacity-40 backdrop-blur-sm transition-opacity duration-300 opacity-0">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl transform scale-95 transition-transform duration-300" id="modalContent">
+            <div class="text-4xl mb-4 text-center" id="modalIcon">🍿</div>
+            <h3 class="text-xl font-bold text-center mb-2 text-textDark" id="modalTitle">투표 완료!</h3>
+            <div id="modalMessage" class="text-textGray text-center mb-6 text-sm leading-relaxed">하반기 결산에서 결과를 확인해주세요.</div>
+            
+            <div id="aiPredictionArea" class="hidden mb-6 bg-warmWhite p-4 rounded-xl border border-lavender text-sm shadow-inner">
+                <div class="flex items-center text-lavender font-bold mb-3 filter brightness-75 text-xs tracking-wide">
+                    <span class="mr-1 text-base">✨</span> AI 하반기 예측 리포트
+                </div>
+                <div id="aiPredictionText" class="text-textDark font-medium min-h-[60px] flex items-center justify-center text-center">
+                    <div class="ai-spinner"></div> <span class="opacity-70">트렌드 분석 및 가상 기대작 생성 중...</span>
+                </div>
+            </div>
+
+            <button onclick="closeModal()" class="w-full bg-lavender text-textDark font-bold py-3 rounded-full hover:bg-mint transition-colors duration-300">
+                닫기
+            </button>
+        </div>
+    </div>
+
+    <!-- [인트로] 히어로 섹션 -->
+    <header class="relative min-h-[90vh] flex flex-col items-center justify-center text-center px-4 pt-16 overflow-hidden">
+        <!-- 배경 포스터 섹션 -->
+        <div class="absolute inset-0 z-0 flex items-center justify-center gap-6 md:gap-12 opacity-20">
+            <img src="https://placehold.co/300x420/E2D9F3/2C2C2C?text= " alt="" class="w-32 md:w-48 rounded-xl shadow-xl transform -rotate-6">
+            <img src="https://placehold.co/300x420/C4EFE1/2C2C2C?text= " alt="" class="w-32 md:w-48 rounded-xl shadow-xl transform -translate-y-8">
+            <img src="https://placehold.co/300x420/333333/FFFFFF?text= " alt="" class="w-32 md:w-48 rounded-xl shadow-xl transform rotate-6">
+        </div>
+
+        <div class="relative z-10 fade-up inline-block bg-lavender/90 backdrop-blur-sm text-textDark px-5 py-2 rounded-full text-sm font-medium mb-6">
+            2026 상반기 K-무비 핵심 성과 브리핑
+        </div>
+        <h1 class="relative z-10 fade-up text-4xl md:text-6xl font-bold leading-tight mb-6">
+            2026 극장가는 지금?<br>
+            <span class="relative inline-block mt-2">
+                <span class="relative z-10">관객이 선택한 영화들의 명암</span>
+                <span class="absolute bottom-1 left-0 w-full h-4 bg-mint opacity-60 -z-10 rounded-sm"></span>
+            </span>
+        </h1>
+        <p class="relative z-10 fade-up text-lg md:text-xl text-textGray font-light max-w-2xl mx-auto mb-10">
+            수치와 리뷰로 돌아보는 1월~7월 흥행 성과.<br>
+            영화 산업 종사자와 리뷰어를 위한 가장 직관적인 인사이트를 제공합니다.
+        </p>
+        
+        <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 text-textGray text-sm flex flex-col items-center animate-bounce-custom">
+            <span class="mb-2 font-medium">Scroll Down</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg>
+        </div>
+    </header>
+
+    <!-- [메인] 월별 타임라인 섹션 -->
+    <section class="py-24 px-4 max-w-5xl mx-auto" id="timeline">
+        <div class="text-center mb-16 fade-up">
+            <h2 class="text-3xl md:text-4xl font-bold mb-4">월별 K-무비 타임라인</h2>
+            <p class="text-textGray text-lg">1월부터 7월까지, 스크린에서 펼쳐진 흥행 경쟁의 기록</p>
+        </div>
+
+        <div class="relative timeline-line">
+            <!-- Item 1 -->
+            <div class="relative w-full md:w-1/2 md:pr-12 pl-12 md:pl-0 py-6 fade-up">
+                <div class="timeline-dot"></div>
+                <div class="bg-white p-8 rounded-2xl shadow-lg hover:-translate-y-1 transition-transform duration-300">
+                    <span class="text-lavender font-bold text-xl block mb-2 filter brightness-75">1월 - 2월</span>
+                    <h3 class="text-xl font-bold mb-3">명절 텐트폴의 엇갈린 희비</h3>
+                    <p class="text-textGray text-sm md:text-base leading-relaxed">
+                        기대작들이 쏟아졌지만, 관객의 선택은 철저히 <strong>'입소문'</strong>에 의해 좌우되었습니다. 기존 공식이 통하지 않고, 특정 웰메이드 장르로 쏠림 현상이 뚜렷하게 나타난 시기입니다.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Item 2 -->
+            <div class="relative w-full md:w-1/2 md:ml-auto pl-12 md:pl-12 py-6 fade-up">
+                <div class="timeline-dot"></div>
+                <div class="bg-white p-8 rounded-2xl shadow-lg hover:-translate-y-1 transition-transform duration-300">
+                    <span class="text-lavender font-bold text-xl block mb-2 filter brightness-75">3월 - 5월</span>
+                    <h3 class="text-xl font-bold mb-3">비수기를 뚫은 다크호스의 등장</h3>
+                    <p class="text-textGray text-sm md:text-base leading-relaxed">
+                        화려한 CG보다 <strong>탄탄한 서사</strong>를 가진 미들급 영화들이 장기 흥행을 이끌어냈습니다. N차 관람 열풍이 불며 손익분기점(BEP)을 가볍게 돌파한 다크호스들이 탄생했습니다.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Item 3 -->
+            <div class="relative w-full md:w-1/2 md:pr-12 pl-12 md:pl-0 py-6 fade-up">
+                <div class="timeline-dot"></div>
+                <div class="bg-white p-8 rounded-2xl shadow-lg hover:-translate-y-1 transition-transform duration-300">
+                    <span class="text-lavender font-bold text-xl block mb-2 filter brightness-75">6월 - 7월</span>
+                    <h3 class="text-xl font-bold mb-3">여름 대전의 서막과 까다로워진 관객</h3>
+                    <p class="text-textGray text-sm md:text-base leading-relaxed">
+                        블록버스터급 K-무비들이 연이어 개봉하며 극장가 파이를 키웠습니다. 하지만 높아진 티켓값으로 인해 <strong>'확실한 재미'</strong>를 보장하지 않으면 살아남기 힘든 치열한 생존 게임이 시작되었습니다.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- [데이터] 강점 카드 섹션 -->
+    <section class="py-24 px-4 bg-white" id="data">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-16 fade-up">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">성공과 실패의 재구성</h2>
+                <p class="text-textGray text-lg">수치 이면의 핵심 인사이트와 흥행 성적표 모아보기</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Card 1: BEP Visualizer -->
+                <div class="bg-warmWhite p-8 rounded-3xl shadow-sm border border-gray-100 fade-up hover:shadow-lg transition-shadow duration-300">
+                    <div class="text-4xl mb-4">📊</div>
+                    <h3 class="text-xl font-bold mb-4">직관적인 흥행 성적표</h3>
+                    <p class="text-textGray text-sm mb-8">제작비 대비 관객 동원율. 손익분기점(BEP) 달성 여부가 흥행의 진짜 지표입니다.</p>
+                    
+                    <div class="space-y-5">
+                        <div>
+                            <div class="flex justify-between text-xs font-bold mb-1">
+                                <span>A무비 (여름 텐트폴)</span>
+                                <span class="text-green-600">BEP 140%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2.5">
+                                <div class="bg-mint h-2.5 rounded-full" style="width: 100%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-bold mb-1">
+                                <span>B무비 (봄 시즌작)</span>
+                                <span class="text-red-500">BEP 60%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2.5">
+                                <div class="bg-lavender h-2.5 rounded-full" style="width: 60%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-bold mb-1">
+                                <span>C무비 (명절 개봉)</span>
+                                <span class="text-green-600">BEP 105%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2.5">
+                                <div class="bg-mint h-2.5 rounded-full" style="width: 100%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2: Keywords -->
+                <div class="bg-warmWhite p-8 rounded-3xl shadow-sm border border-gray-100 fade-up hover:shadow-lg transition-shadow duration-300" style="transition-delay: 100ms;">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="text-4xl">💡</div>
+                        <button onclick="generateAIKeywords()" id="aiKeywordBtn" class="text-xs bg-lavender text-textDark px-3 py-1.5 rounded-full font-bold hover:bg-mint transition-colors flex items-center shadow-sm">
+                            ✨ AI 키워드 분석
+                        </button>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4">수치 이면의 리뷰 큐레이션</h3>
+                    <p class="text-textGray text-sm mb-6">단순한 관객 수를 넘어, 실관람객 리뷰에서 도출한 상반기 핵심 흥행 키워드입니다.</p>
+                    
+                    <div id="keywordContainer" class="flex flex-wrap gap-2">
+                        <span class="px-4 py-2 bg-white rounded-full text-sm font-medium text-textDark shadow-sm border border-gray-100">#사이다전개</span>
+                        <span class="px-4 py-2 bg-white rounded-full text-sm font-medium text-textDark shadow-sm border border-gray-100">#과도한신파_OUT</span>
+                        <span class="px-4 py-2 bg-white rounded-full text-sm font-medium text-textDark shadow-sm border border-gray-100">#탄탄한세계관</span>
+                        <span class="px-4 py-2 bg-lavender rounded-full text-sm font-medium text-textDark shadow-sm">#팝콘무비</span>
+                        <span class="px-4 py-2 bg-mint rounded-full text-sm font-medium text-textDark shadow-sm">#티켓값체감</span>
+                        <span class="px-4 py-2 bg-white rounded-full text-sm font-medium text-textDark shadow-sm border border-gray-100">#N차관람</span>
+                    </div>
+                </div>
+
+                <!-- Card 3: Ranking -->
+                <div class="bg-warmWhite p-8 rounded-3xl shadow-sm border border-gray-100 fade-up hover:shadow-lg transition-shadow duration-300" style="transition-delay: 200ms;">
+                    <div class="text-4xl mb-4">🏆</div>
+                    <h3 class="text-xl font-bold mb-4">월별 K-무비 랭킹</h3>
+                    <p class="text-textGray text-sm mb-6">데이터 기반 누적 흥행 랭킹. 마케터와 콘텐츠 크리에이터를 위한 완벽한 요약본입니다.</p>
+                    
+                    <ul class="space-y-4">
+                        <li class="flex items-center gap-4 bg-white p-3 rounded-xl shadow-sm">
+                            <span class="text-2xl font-bold text-mint">1</span>
+                            <div>
+                                <p class="font-bold text-sm">압도적 입소문의 힘</p>
+                                <p class="text-xs text-textGray">액션 스릴러 (5월 개봉)</p>
+                            </div>
+                        </li>
+                        <li class="flex items-center gap-4 bg-white p-3 rounded-xl shadow-sm">
+                            <span class="text-2xl font-bold text-lavender filter brightness-75">2</span>
+                            <div>
+                                <p class="font-bold text-sm">프랜차이즈의 안착</p>
+                                <p class="text-xs text-textGray">범죄 액션 (1월 개봉)</p>
+                            </div>
+                        </li>
+                        <li class="flex items-center gap-4 bg-white p-3 rounded-xl shadow-sm">
+                            <span class="text-2xl font-bold text-gray-300">3</span>
+                            <div>
+                                <p class="font-bold text-sm">역주행의 아이콘</p>
+                                <p class="text-xs text-textGray">로맨틱 코미디 (4월 개봉)</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- [아웃트로] CTA 섹션 -->
+    <section class="py-24 px-4 max-w-5xl mx-auto" id="cta">
+        <div class="fade-up bg-gradient-to-br from-lavender to-mint p-10 md:p-16 rounded-[2.5rem] text-center shadow-xl">
+            <h2 class="text-3xl md:text-4xl font-bold text-textDark mb-4">하반기, 가장 기대되는 장르는?</h2>
+            <p class="text-textDark opacity-80 text-lg mb-10 font-medium">관객 참여형 소통 공간: 여러분의 원픽에 투표해주세요!</p>
+            
+            <div class="flex flex-col md:flex-row justify-center items-center gap-4">
+                <button onclick="handleVote('액션 블록버스터')" class="w-full md:w-auto px-8 py-4 bg-white text-textDark font-bold rounded-full shadow-md hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
+                    🎬 액션 블록버스터 대작
+                </button>
+                <button onclick="handleVote('웰메이드 스릴러')" class="w-full md:w-auto px-8 py-4 bg-white text-textDark font-bold rounded-full shadow-md hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
+                    👻 서늘한 웰메이드 스릴러
+                </button>
+                <button onclick="handleVote('팝콘 코미디')" class="w-full md:w-auto px-8 py-4 bg-white text-textDark font-bold rounded-full shadow-md hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
+                    😂 팝콘 팍팍 터지는 코미디
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 푸터 -->
+    <footer class="py-10 text-center border-t border-gray-200 mt-10">
+        <p class="text-textDark font-bold text-lg mb-2">2026 K-Movie Box Office Insights</p>
+        <p class="text-textGray text-sm font-light">트렌디하고 가벼운 데이터로 영화 생태계를 리뷰합니다.</p>
+        <p class="text-textGray text-xs mt-6 opacity-60">&copy; 2026 All rights reserved.</p>
+    </footer>
+
+    <!-- 자바스크립트 -->
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            // Scroll Fade-up Animation using Intersection Observer
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.15
+            };
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target); // Animate only once
+                    }
+                });
+            }, observerOptions);
+
+            const fadeElements = document.querySelectorAll('.fade-up');
+            fadeElements.forEach(el => observer.observe(el));
+        });
+
+        const GEMINI_API_KEY = ""; // Canvas will automatically provide it
+        const GEMINI_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${GEMINI_API_KEY}`;
+
+        async function generateAIKeywords() {
+            const btn = document.getElementById('aiKeywordBtn');
+            const container = document.getElementById('keywordContainer');
+            
+            if(btn.disabled) return;
+            
+            // Set Loading UI
+            btn.disabled = true;
+            btn.innerHTML = `<div class="ai-spinner border-t-textDark w-3 h-3 border-2"></div> 분석중...`;
+            
+            const prompt = "2026년 상반기 한국 영화 트렌드를 나타내는 새롭고 독창적인 팝콘무비 감성의 리뷰 해시태그 3개를 생성해. (예: #도파민폭발 #눈물콧물쏙). 설명 없이 띄어쓰기로 구분된 해시태그만 텍스트로 줘.";
+            
+            try {
+                const response = await fetch(GEMINI_API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: prompt }] }]
+                    })
+                });
+                
+                const result = await response.json();
+                if (result.candidates && result.candidates[0]?.content?.parts[0]?.text) {
+                    const text = result.candidates[0].content.parts[0].text.trim();
+                    const keywords = text.split(/\s+/).filter(k => k.startsWith('#'));
+                    
+                    // Add new keywords to the container with animation
+                    keywords.forEach(kw => {
+                        const span = document.createElement('span');
+                        span.className = "px-4 py-2 bg-gradient-to-r from-lavender to-mint rounded-full text-sm font-bold text-textDark shadow-sm transform transition duration-500 scale-0";
+                        span.textContent = kw;
+                        container.appendChild(span);
+                        
+                        // Trigger scale animation
+                        requestAnimationFrame(() => {
+                            span.classList.remove('scale-0');
+                            span.classList.add('scale-100');
+                        });
+                    });
+                    btn.innerHTML = `✨ AI 분석 완료`;
+                }
+            } catch (error) {
+                console.error("AI Keyword Gen Failed:", error);
+                btn.innerHTML = `분석 실패 😥`;
+                btn.disabled = false;
+            }
+        }
+
+        // Custom Modal Logic for Voting (Replaces alert)
+        const modal = document.getElementById('customModal');
+        const modalContent = document.getElementById('modalContent');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalMessage = document.getElementById('modalMessage');
+        const aiPredictionArea = document.getElementById('aiPredictionArea');
+        const aiPredictionText = document.getElementById('aiPredictionText');
+        const modalIcon = document.getElementById('modalIcon');
+
+        async function handleVote(choice) {
+            // Update initial modal content
+            modalTitle.innerText = "투표 완료!";
+            modalIcon.innerText = choice.includes('액션') ? '🎬' : choice.includes('스릴러') ? '👻' : '😂';
+            modalMessage.innerHTML = `<strong class="text-lg text-textDark">선택: [${choice}]</strong><br>탁월한 선택이네요! 하반기 흥행을 주도할 장르입니다.`;
+            
+            // Show AI Loading State
+            aiPredictionArea.classList.remove('hidden');
+            aiPredictionText.innerHTML = `<div class="ai-spinner"></div> <span class="opacity-70">트렌드 분석 및 가상 기대작 생성 중...</span>`;
+            
+            // Show modal
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                modalContent.classList.remove('scale-95');
+                modalContent.classList.add('scale-100');
+            }, 10);
+
+            // Fetch AI Prediction
+            const prompt = `사용자가 2026년 하반기 K-무비 최고 기대 장르로 '${choice}'를 선택했어. 너는 트렌디한 영화 마케터야. 
+            1. 이 장르의 하반기 흥행 전망을 한 문장으로 날카롭게 분석하고, 
+            2. 하반기에 개봉할 법한 매력적인 가상의 K-무비 제목(따옴표로 감쌀 것)과 로그라인(시놉시스) 한 문장을 지어줘. 
+            총 2~3문장으로 아주 짧고 임팩트 있게 작성해. HTML이나 마크다운 없이 순수 텍스트로만 줘.`;
+
+            try {
+                const response = await fetch(GEMINI_API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: prompt }] }]
+                    })
+                });
+                
+                const result = await response.json();
+                if (result.candidates && result.candidates[0]?.content?.parts[0]?.text) {
+                    aiPredictionText.innerHTML = result.candidates[0].content.parts[0].text;
+                } else {
+                    aiPredictionText.innerHTML = "AI 예측을 불러오지 못했습니다.";
+                }
+            } catch (error) {
+                console.error("AI Prediction Failed:", error);
+                aiPredictionText.innerHTML = "통신 중 오류가 발생했습니다. 나중에 다시 시도해주세요.";
+            }
+        }
+
+        function closeModal() {
+            // Animate out
+            modal.classList.add('opacity-0');
+            modalContent.classList.remove('scale-100');
+            modalContent.classList.add('scale-95');
+            
+            // Hide after animation completes
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+    </script>
+</body>
+</html>
